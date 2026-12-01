@@ -1,0 +1,112 @@
+name: Pages (reusable)
+
+# Builds a site, inserts the shared legal texts, checks it, and deploys it to GitHub Pages.
+# The caller needs `permissions: contents: read, pages: write, id-token: write`.
+on:
+  workflow_call:
+    inputs:
+      type:
+        description: "How to build the site: static, npm, or jekyll."
+        required: false
+        type: string
+        default: static
+      source:
+        description: Folder with the site sources.
+        required: false
+        type: string
+        default: "."
+      build-command:
+        description: Build command for npm sites, run in the source folder.
+        required: false
+        type: string
+        default: npm run build
+      output:
+        description: Folder the npm build writes to, relative to the source folder.
+        required: false
+        type: string
+        default: dist
+      check-lighthouse:
+        description: Run Lighthouse and fail below the score thresholds.
+        required: false
+        type: boolean
+        default: true
+      kit-ref:
+        description: Ref of web-kit to load the scripts and legal texts from.
+        required: false
+        type: string
+        default: v1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: appbieger/web-kit
+          ref: ${{ inputs.kit-ref }}
+          path: .web-kit
+
+      - name: Build (static)
+        if: inputs.type == 'static'
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.*' --exclude '_site' --exclude 'README.md' --exclude 'CLAUDE.md' \
+            --exclude 'node_modules' "${{ inputs.source }}/" _site/
+
+      - uses: actions/setup-node@v5
+        if: inputs.type == 'npm'
+        with:
+          node-version: 22
+      - name: Build (npm)
+        if: inputs.type == 'npm'
+        working-directory: ${{ inputs.source }}
+        run: |
+          npm ci
+          ${{ inputs.build-command }}
+          mv "${{ inputs.output }}" "$GITHUB_WORKSPACE/_site"
+
+      - uses: ruby/setup-ruby@v1
+        if: inputs.type == 'jekyll'
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: ${{ inputs.source }}
+      - name: Build (jekyll)
+        if: inputs.type == 'jekyll'
+        working-directory: ${{ inputs.source }}
+        run: bundle exec jekyll build --destination "$GITHUB_WORKSPACE/_site"
+        env:
+          JEKYLL_ENV: production
+
+      - name: Insert shared legal texts
+        run: python3 .web-kit/scripts/insert-legal.py _site .web-kit/legal
+
+      - name: Validate HTML
+        run: npx --yes html-validate@9 --config .web-kit/.htmlvalidate.json "_site/**/*.html"
+
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --root-dir "${{ github.workspace }}/_site" --include-fragments "_site/**/*.html"
+          fail: true
+
+      - name: Lighthouse
+        if: inputs.check-lighthouse
+        run: npx --yes @lhci/cli@0.14 autorun --config=.web-kit/lighthouserc.json
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

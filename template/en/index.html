@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="web-kit:site" content="{{HOST}}">
+  <title>{{NAME}} – {{TAGLINE_EN}}</title>
+  <meta name="description" content="{{DESCRIPTION_EN}}">
+  <link rel="canonical" href="{{URL}}en/">
+  <link rel="alternate" hreflang="de" href="{{URL}}">
+  <link rel="alternate" hreflang="en" href="{{URL}}en/">
+  <meta property="og:title" content="{{NAME}} – {{TAGLINE_EN}}">
+  <meta property="og:description" content="{{DESCRIPTION_EN}}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{URL}}en/">
+  <meta property="og:site_name" content="{{NAME}}">
+  <meta property="og:locale" content="en_US">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>{{NAME}}</span></a>
+    <nav aria-label="Main">
+      <a href="{{REPO_URL}}">GitHub</a>
+      <a href="../" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <span class="badge">In development</span>
+      <h1>{{TAGLINE_EN}}</h1>
+      <p class="lead">{{DESCRIPTION_EN}}</p>
+      <div class="actions">
+        <a class="button" href="{{REPO_URL}}">Project on GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <section aria-labelledby="features">
+    <div class="wrap">
+      <h2 id="features">What {{NAME}} does</h2>
+      <div class="grid">
+        <div class="card"><h3>{{TODO}}</h3><p>{{TODO}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="requirements">
+    <div class="wrap">
+      <h2 id="requirements">Requirements</h2>
+      <ul class="facts">
+        <li>macOS 14 Sonoma or later</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="open-source">
+    <div class="wrap">
+      <h2 id="open-source">Open source and support</h2>
+      <ul class="facts">
+        <li>The source code is MIT licensed on <a href="{{REPO_URL}}">GitHub</a>. Build the app yourself for free.</li>
+        <li>A signed build with automatic updates comes to the Mac App Store at launch.</li>
+        <li>Report bugs and request features in <a href="{{REPO_URL}}/issues">GitHub Issues</a>, and ask questions in <a href="{{REPO_URL}}/discussions">GitHub Discussions</a>. There is no email support.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© {{YEAR}} AppBieger – Stephan Tomforde</span>
+    <nav aria-label="Legal">
+      <a href="../impressum.html" hreflang="de">Legal notice</a>
+      <a href="../datenschutz.html" hreflang="de">Privacy policy</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
