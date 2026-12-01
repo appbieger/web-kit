@@ -1,0 +1,9 @@
+{
+  "default": "appbieger",
+  "address": { "street": "Reith 27", "city": "21698 Brest" },
+  "phone": { "international": "+491705880140", "display": "0170 5880140" },
+  "operators": {
+    "appbieger": { "name": "AppBieger – Stephan Tomforde", "email": "stephan@appbieger.com" },
+    "tomforde": { "name": "Stephan Tomforde", "email": "stephan@tomforde.com" }
+  }
+}

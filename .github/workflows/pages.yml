@@ -1,7 +1,7 @@
 name: Pages (reusable)
 
 # Builds a site, inserts the shared legal texts, checks it, and deploys it to GitHub Pages.
-# The caller needs `permissions: contents: read, pages: write, id-token: write`.
+# The caller needs `permissions: contents: read, actions: read, pages: write, id-token: write`.
 on:
   workflow_call:
     inputs:
@@ -15,6 +15,11 @@ on:
         required: false
         type: string
         default: "."
+      prepare-command:
+        description: Command run in the repository root before the build, for example an npm script. Installs Node and runs npm ci first.
+        required: false
+        type: string
+        default: ""
       build-command:
         description: Build command for npm sites, run in the source folder.
         required: false
@@ -25,6 +30,16 @@ on:
         required: false
         type: string
         default: dist
+      ruby-version:
+        description: Ruby version for Jekyll sites.
+        required: false
+        type: string
+        default: "3.3"
+      check-html:
+        description: Validate the HTML and fail on errors.
+        required: false
+        type: boolean
+        default: true
       check-lighthouse:
         description: Run Lighthouse and fail below the score thresholds.
         required: false
@@ -41,24 +56,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: appbieger/web-kit
           ref: ${{ inputs.kit-ref }}
           path: .web-kit
+
+      - uses: actions/setup-node@v7
+        if: inputs.type == 'npm' || inputs.prepare-command != ''
+        with:
+          node-version-file: ${{ hashFiles('.nvmrc') != '' && '.nvmrc' || '' }}
+          node-version: ${{ hashFiles('.nvmrc') == '' && '22' || '' }}
+      - name: Prepare
+        if: inputs.prepare-command != ''
+        run: |
+          npm ci
+          ${{ inputs.prepare-command }}
 
       - name: Build (static)
         if: inputs.type == 'static'
         run: |
           mkdir -p _site
           rsync -a --exclude '.*' --exclude '_site' --exclude 'README.md' --exclude 'CLAUDE.md' \
-            --exclude 'node_modules' "${{ inputs.source }}/" _site/
+            --exclude 'docs' --exclude 'node_modules' "${{ inputs.source }}/" _site/
 
-      - uses: actions/setup-node@v5
-        if: inputs.type == 'npm'
-        with:
-          node-version: 22
       - name: Build (npm)
         if: inputs.type == 'npm'
         working-directory: ${{ inputs.source }}
@@ -70,7 +92,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         if: inputs.type == 'jekyll'
         with:
-          ruby-version: "3.3"
+          ruby-version: ${{ inputs.ruby-version }}
           bundler-cache: true
           working-directory: ${{ inputs.source }}
       - name: Build (jekyll)
@@ -84,6 +106,7 @@ jobs:
         run: python3 .web-kit/scripts/insert-legal.py _site .web-kit/legal
 
       - name: Validate HTML
+        if: inputs.check-html
         run: npx --yes html-validate@9 --config .web-kit/.htmlvalidate.json "_site/**/*.html"
 
       - name: Check internal links
@@ -96,7 +119,7 @@ jobs:
         if: inputs.check-lighthouse
         run: npx --yes @lhci/cli@0.14 autorun --config=.web-kit/lighthouserc.json
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -109,4 +132,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

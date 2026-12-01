@@ -26,6 +26,8 @@ Version: 1.0.0 (2026-12-01).
 
 - Every site has `impressum.html` and `datenschutz.html`, linked from the footer of every page.
 - Their content comes from `legal/` in this kit. The shared workflow inserts it at build time, so the operator's details exist in one place only.
+- `legal/operators.json` holds the address, the phone number, and one profile per operator: `appbieger` for product and company sites (default) and `tomforde` for the personal site. A page selects its profile with `<meta name="web-kit:operator" content="tomforde">`.
+- A site that needs its own privacy policy, for example because of an approved exception, still takes the controller's contact details from `legal/verantwortlicher.de.html`.
 - English pages link to the German legal pages, labeled "Legal notice" and "Privacy policy".
 - The texts in `legal/` are reviewed by the operator. Claude doesn't change their legal meaning without being asked.
 
@@ -58,6 +60,11 @@ Version: 1.0.0 (2026-12-01).
 - GitHub Pages with the source set to **GitHub Actions**.
 - The reusable workflow `pages.yml` builds, checks, and deploys on every push to `main`. Other branches are checked but not deployed.
 - A custom domain is set under **Settings > Pages > Custom domain**, not in a `CNAME` file: deployments through GitHub Actions ignore that file. Verify the domain for the appbieger account first, then add DNS records (A and AAAA to the GitHub Pages addresses, `www` as CNAME to `appbieger.github.io`), then turn on **Enforce HTTPS**. Without a custom domain, the site lives at `https://appbieger.github.io/<repo>/`.
+
+## Exceptions
+
+- A site that deviates from a rule records it in an ADR in its own `docs/adr/` and links that ADR from its `CLAUDE.md`. The deviation needs the operator's approval.
+- A rule that should change for every site changes here instead, with an ADR in this kit.
 
 ## Working rules
 
