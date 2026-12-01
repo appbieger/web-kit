@@ -57,7 +57,7 @@ Version: 1.0.0 (2026-12-01).
 
 - GitHub Pages with the source set to **GitHub Actions**.
 - The reusable workflow `pages.yml` builds, checks, and deploys on every push to `main`. Other branches are checked but not deployed.
-- A custom domain goes in a `CNAME` file. Without one, the site lives at `https://appbieger.github.io/<repo>/`.
+- A custom domain is set under **Settings > Pages > Custom domain**, not in a `CNAME` file: deployments through GitHub Actions ignore that file. Verify the domain for the appbieger account first, then add DNS records (A and AAAA to the GitHub Pages addresses, `www` as CNAME to `appbieger.github.io`), then turn on **Enforce HTTPS**. Without a custom domain, the site lives at `https://appbieger.github.io/<repo>/`.
 
 ## Working rules
 

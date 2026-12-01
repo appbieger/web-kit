@@ -47,6 +47,6 @@ cat <<NEXT
 Next steps:
   1. Replace assets/icon.svg with the app icon and fill in the features.
   2. Preview: $kit/scripts/preview.sh $target
-  3. In the repository settings, set Pages > Source to "GitHub Actions".
+  3. In the repository settings, set Pages > Source to "GitHub Actions". For a custom domain, see STANDARDS.md, section Deployment.
   4. Point the app's fastlane marketing_url, support_url, and privacy_url to $url.
 NEXT
