@@ -45,7 +45,7 @@ Version: 1.0.0 (2026-12-01).
 - Accessibility: semantic HTML, alt text on every meaningful image, visible focus, contrast of at least 4.5:1 (WCAG 2.1 AA), and a usable layout from 320 px width.
 - Light and dark mode through `prefers-color-scheme`.
 - Performance: no page over 500 KB on first load, images in WebP or optimized PNG with `width` and `height`.
-- The shared workflow checks every push: valid HTML, no broken internal links, and Lighthouse scores of at least 90 for accessibility, best practices, and SEO. A failed check stops the deployment.
+- The shared workflow checks every push: valid HTML, no broken internal links, and Lighthouse scores of at least 90 for accessibility, best practices, and SEO. Lighthouse skips the indexability audit, because pages like the Impressum, the 404 page, or an empty blog are `noindex` on purpose. A failed check stops the deployment.
 
 ## Product landing pages
 
